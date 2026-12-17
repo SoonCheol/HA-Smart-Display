@@ -217,10 +217,10 @@ class SmartDisplayHomeV5 extends HTMLElement {
     return ({1:'좋음',2:'보통',3:'나쁨',4:'매우나쁨'})[n] || '—';
   }
   _cleanLevel(id) {
-    // LocalThings exposes the appliance's CleanLevel directly. Its numerical
-    // code is displayed without an unverified grade mapping.
+    // Samsung Air Monitor Plus CleanLevel: four device grades.
+    // 0 / unknown / out-of-range values are not treated as a valid grade.
     const n = this._numeric(this._state(id)?.state);
-    return n === null || n < 0 ? '—' : String(n);
+    return ({1:'좋음',2:'보통',3:'나쁨',4:'매우나쁨'})[n] || '—';
   }
   _airTile(name, id, unit, status) {
     const value = this._value(id,0);
@@ -293,7 +293,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
       this._airTile('PM2.5',air.pm25,'µg/m³',this._pmGrade(this._state(air.pm25)?.state, [15, 35, 75])),
       this._airTile('PM1',air.pm1,'µg/m³',this._pmGrade(this._state(air.pm1)?.state, [15, 35, 75])),
       this._airTile('냄새',air.odor,'',this._odorStatus(air.odor)),
-      this._airTile('종합 공기질',air.clean_level,'','기기값')
+      `<div class="air-tile air-total"><div class="air-label">종합 공기질</div><div class="air-total-grade" style="color:${this._statusColor(airQuality)}">${this._escape(airQuality)}</div></div>`
     ].join('');
     this.shadowRoot.innerHTML = `
       <style>
@@ -323,6 +323,8 @@ class SmartDisplayHomeV5 extends HTMLElement {
         .air-grid {display:grid; flex:1; min-height:0; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); gap:calc(9 * var(--sd-unit));}
         .air-tile {background:#203a52; border-radius:calc(13 * var(--sd-unit)); min-width:0; min-height:0; padding:calc(10 * var(--sd-unit)) calc(11 * var(--sd-unit)); display:flex; flex-direction:column; justify-content:space-between;}
         .air-label {font-size:calc(19 * var(--sd-unit)); font-weight:650; color:#bbd3e7; white-space:nowrap;}
+        .air-total {align-items:center; justify-content:center; gap:calc(7 * var(--sd-unit));}
+        .air-total-grade {font-size:calc(31 * var(--sd-unit)); font-weight:850; line-height:1.1; text-align:center; white-space:nowrap;}
         .air-line {display:flex; justify-content:space-between; align-items:baseline; min-width:0; gap:calc(5 * var(--sd-unit));}
         .air-value {font-size:calc(36 * var(--sd-unit)); font-weight:780; white-space:nowrap; letter-spacing:calc(-1.5 * var(--sd-unit));}
         .air-value small {font-size:calc(12 * var(--sd-unit)); color:#abc8db; font-weight:500; letter-spacing:0; margin-left:calc(3 * var(--sd-unit));}
@@ -373,6 +375,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
           .air-head{font-size:15px}.air-head .caqi-head{font-size:13px}
           .air-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
           .air-tile{border-radius:9px;padding:7px;gap:4px}.air-label{font-size:11px}
+          .air-total{gap:5px}.air-total-grade{font-size:21px}
           .air-line{align-items:flex-end;flex-wrap:wrap;gap:1px 4px}.air-value{font-size:19px;letter-spacing:-.5px}
           .air-value small{font-size:9px;margin-left:2px}.air-status{font-size:10px}
           .weather{padding:12px;min-height:0}
