@@ -319,7 +319,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
         .card { background:linear-gradient(140deg,#182d43,#0e2033); border:calc(3 * var(--sd-unit)) solid #2a4560; border-radius:calc(26 * var(--sd-unit)); overflow:hidden; }
         .air { display:flex; flex-direction:column; padding:4% 4% 3%; gap:3%; min-width:0; }
         .air-head {display:flex; align-items:center; justify-content:space-between; font-size:calc(25 * var(--sd-unit)); font-weight:760; white-space:nowrap; }
-        .air-head .caqi-head {color:#91e6ba; font-size:calc(22 * var(--sd-unit));}
+        .air-head .air-summary {color:#91e6ba; font-size:calc(22 * var(--sd-unit));}
         .air-grid {display:grid; flex:1; min-height:0; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); gap:calc(9 * var(--sd-unit));}
         .air-tile {background:#203a52; border-radius:calc(13 * var(--sd-unit)); min-width:0; min-height:0; padding:calc(10 * var(--sd-unit)) calc(11 * var(--sd-unit)); display:flex; flex-direction:column; justify-content:space-between;}
         .air-label {font-size:calc(19 * var(--sd-unit)); font-weight:650; color:#bbd3e7; white-space:nowrap;}
@@ -372,7 +372,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
           .top {position:static;height:auto;display:flex;flex-direction:column;gap:9px;margin:7px 10px 0}
           .card{border-width:1px;border-radius:15px}
           .air{padding:11px;gap:9px;min-height:176px}
-          .air-head{font-size:15px}.air-head .caqi-head{font-size:13px}
+          .air-head{font-size:15px}.air-head .air-summary{font-size:13px}
           .air-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
           .air-tile{border-radius:9px;padding:7px;gap:4px}.air-label{font-size:11px}
           .air-total{gap:5px}.air-total-grade{font-size:21px}
@@ -405,7 +405,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
           <div class="corner-time"><span class="time">${this._escape(clock)}</span><span class="date">${this._escape(dateText)}</span></div>
         </div>
         <div class="top">
-          <div class="air card"><div class="air-head"><span>실내 공기질</span><span class="caqi-head">종합 공기질 ${this._escape(airQuality)}</span></div><div class="air-grid">${airMarkup}</div></div>
+          <div class="air card"><div class="air-head"><span>실내 공기질</span><span class="air-summary">종합 공기질 ${this._escape(airQuality)}</span></div><div class="air-grid">${airMarkup}</div></div>
           <div class="weather card">
             <div class="weather-place">◉ ${this._escape(c.location)}</div>
             <div class="weather-content">
