@@ -268,7 +268,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
         .ha-icon { color:#1fc1ff; font-size:calc(54 * var(--sd-unit)); line-height:1; }
         .brand-title { font-weight:750; font-size:calc(27 * var(--sd-unit)); line-height:1.2; white-space:nowrap; }
         .brand-sub { color:#a7c6de; font-size:calc(20 * var(--sd-unit)); }
-        .nav { display:flex; width:51%; height:64%; border-radius:calc(21 * var(--sd-unit)); overflow:hidden; background:#142a40; border:1px solid #294158; }
+        .nav { display:flex; width:34%; height:64%; border-radius:calc(21 * var(--sd-unit)); overflow:hidden; background:#142a40; border:1px solid #294158; }
         .nav-item { flex:1; display:flex; align-items:center; justify-content:center; gap:calc(8 * var(--sd-unit)); font-size:calc(25 * var(--sd-unit)); font-weight:650; white-space:nowrap; color:#e7f2ff; }
         .nav-item.active { background:linear-gradient(140deg,#086392,#0b355a); border:calc(2 * var(--sd-unit)) solid #18c0ff; border-radius:calc(20 * var(--sd-unit)); }
         .nav-item:not(.active) { opacity:.68; }
@@ -359,7 +359,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
       <ha-card>
         <div class="header">
           <div class="branding"><div class="ha-icon">⌂</div><div><div class="brand-title">Home Assistant</div><div class="brand-sub">Smart Display</div></div></div>
-          <div class="nav"><div class="nav-item active">⌂ 홈</div><a class="nav-item link" href="/smart-display/smarthome">☼ 스마트홈</a><div class="nav-item" title="추후 구성 예정">▣ CCTV</div><div class="nav-item" title="추후 구성 예정">▤ NAS</div></div>
+          <div class="nav"><div class="nav-item active">⌂ 홈</div><a class="nav-item link" href="/smart-display/smarthome">☼ 스마트홈</a></div>
           <div class="corner-time"><span class="time">${this._escape(clock)}</span><span class="date">${this._escape(dateText)}</span></div>
         </div>
         <div class="top">
@@ -510,7 +510,7 @@ class SmartDisplayControlsV5 extends HTMLElement {
       .branding{width:23%;display:flex;align-items:center;gap:calc(16 * var(--sd-unit))}
       .logo{font-size:calc(54 * var(--sd-unit));color:#1fc1ff}
       .title{font-weight:750;font-size:calc(27 * var(--sd-unit))}.sub{font-size:calc(20 * var(--sd-unit));color:#a7c6de}
-      .nav{display:flex;width:51%;height:64%;border-radius:calc(21 * var(--sd-unit));overflow:hidden;background:#142a40;border:1px solid #294158}
+      .nav{display:flex;width:34%;height:64%;border-radius:calc(21 * var(--sd-unit));overflow:hidden;background:#142a40;border:1px solid #294158}
       .nav-item{flex:1;display:flex;justify-content:center;align-items:center;font-size:calc(25 * var(--sd-unit));font-weight:650;color:#e7f2ff;white-space:nowrap;text-decoration:none}
       .nav-item.active{background:linear-gradient(140deg,#086392,#0b355a);border:calc(2 * var(--sd-unit)) solid #18c0ff;border-radius:calc(20 * var(--sd-unit))}.nav-item:not(.active){opacity:.68}.nav-item.link{cursor:pointer}
       .head-right{flex:1;text-align:right;font-size:calc(29 * var(--sd-unit));font-weight:700}
@@ -540,7 +540,7 @@ class SmartDisplayControlsV5 extends HTMLElement {
         .notice{position:static;margin:9px 14px 0;font-size:10px;line-height:1.4}
       }
     </style><ha-card><div class="header"><div class="branding"><div class="logo">⌂</div><div><div class="title">Home Assistant</div><div class="sub">Smart Display</div></div></div>
-      <div class="nav"><a class="nav-item link" href="/smart-display/home">⌂ 홈</a><div class="nav-item active">☼ 스마트홈</div><div class="nav-item">▣ CCTV</div><div class="nav-item">▤ NAS</div></div>
+      <div class="nav"><a class="nav-item link" href="/smart-display/home">⌂ 홈</a><div class="nav-item active">☼ 스마트홈</div></div>
       <div class="head-right">스마트홈 제어</div></div>
       <div class="grid">${markup}</div>
       <div class="footer"><button class="off" data-alloff ${!allLightsReady || this._busy ? 'disabled':''}>⏻ 전체등 소등　·　환풍기 제외</button></div>
