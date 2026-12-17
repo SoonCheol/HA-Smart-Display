@@ -126,7 +126,8 @@ class SmartDisplayHomeV5 extends HTMLElement {
     this._height = height;
     this.style.setProperty('--sd-height', `${height}px`);
     // Scale text by the limiting dimension to prevent cropping on 19.5:9.
-    this.style.setProperty('--sd-unit', `${Math.min(width / 1648, height / 927)}px`);
+    const portrait = window.matchMedia('(orientation: portrait)').matches && width <= 700;
+    this.style.setProperty('--sd-unit', `${portrait ? width / 390 : Math.min(width / 1648, height / 927)}px`);
   }
 
   _escape(input) {
@@ -319,6 +320,41 @@ class SmartDisplayHomeV5 extends HTMLElement {
         .day-temps { font-size:calc(34 * var(--sd-unit)); font-weight:740; white-space:nowrap; }
         .high { color:#f4f7fb; } .low { color:#87cafa; } .slash { color:#839eaf; }
         .forecast-note { position:absolute; bottom:3.2%; right:2%; font-size:calc(17 * var(--sd-unit)); color:#86a4bb; }
+
+        @media (orientation:portrait) and (max-width:700px) {
+          ha-card {height:auto;min-height:100svh;overflow:visible;padding-bottom:18px}
+          .header {position:relative;height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 8px;padding:13px 14px 8px}
+          .branding {width:auto;gap:9px}.ha-icon{font-size:27px}.brand-title{font-size:17px}.brand-sub{font-size:12px}
+          .corner-time{flex:initial;gap:1px}.corner-time .time{font-size:19px}.corner-time .date{font-size:10px}
+          .nav {grid-column:1/-1;width:100%;height:42px;border-radius:12px}
+          .nav-item{font-size:12px;gap:2px}.nav-item.active{border-radius:11px}
+          .top {position:static;height:auto;display:flex;flex-direction:column;gap:9px;margin:7px 10px 0}
+          .card{border-width:1px;border-radius:15px}
+          .air{padding:11px;gap:9px;min-height:176px}
+          .air-head{font-size:15px}.air-head .caqi-head{font-size:13px}
+          .air-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
+          .air-tile{border-radius:9px;padding:7px;gap:4px}.air-label{font-size:11px}
+          .air-line{align-items:flex-end;flex-wrap:wrap;gap:1px 4px}.air-value{font-size:19px;letter-spacing:-.5px}
+          .air-value small{font-size:9px;margin-left:2px}.air-status{font-size:10px}
+          .weather{padding:12px;min-height:0}
+          .weather-place{font-size:15px}.weather-content{display:flex;flex-direction:column;margin-top:5px}
+          .weather-left{padding:0}.weather-current{min-height:82px;gap:12px}
+          .weather-icon{font-size:45px}.weather-temp{font-size:43px;letter-spacing:-2px}
+          .weather-cond{font-size:13px;margin-top:3px}
+          .weather-highlow{padding:7px 0;font-size:12px}.weather-highlow b{font-size:14px}
+          .weather-divider{display:none}
+          .weather-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px;padding:5px 0 0}
+          .weather-metric{grid-template-columns:15px minmax(0,1fr) auto;gap:3px;font-size:10px;min-height:31px}
+          .metric-icon{font-size:13px}.metric-label{font-size:10px;letter-spacing:0;gap:2px;overflow:hidden}
+          .metric-value{font-size:10px}.metric-grade{font-size:8px;padding:1px 3px}
+          .sensors{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:8px;min-height:88px}
+          .sensor{padding:10px;min-height:88px}.sensor-title{font-size:13px;margin-bottom:8px}
+          .sensor-data{font-size:13px;gap:4px;flex-wrap:wrap}
+          .forecast{position:static;height:auto;min-height:83px;margin:9px 10px 0;padding:8px 3px;grid-template-columns:repeat(7,minmax(0,1fr))}
+          .day{padding:0 1px;border-right:1px solid #344f68;justify-content:space-around;gap:4px}
+          .day-label{font-size:10px;white-space:nowrap}.day-icon{font-size:19px}.day-temps{font-size:10px;letter-spacing:-.3px}
+          .forecast-note{position:static;text-align:right;margin:6px 12px 0;font-size:10px}
+        }
       </style>
       <ha-card>
         <div class="header">
@@ -404,7 +440,8 @@ class SmartDisplayControlsV5 extends HTMLElement {
     this._width = width;
     this._height = height;
     this.style.setProperty('--sd-height', `${height}px`);
-    this.style.setProperty('--sd-unit', `${Math.min(width / 1648, height / 927)}px`);
+    const portrait = window.matchMedia('(orientation: portrait)').matches && width <= 700;
+    this.style.setProperty('--sd-unit', `${portrait ? width / 390 : Math.min(width / 1648, height / 927)}px`);
   }
   _escape(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
   _allowed(id) { return typeof id === 'string' && /^(light|switch|fan|input_boolean)\.[a-z0-9_]+$/.test(id); }
@@ -486,6 +523,22 @@ class SmartDisplayControlsV5 extends HTMLElement {
       .footer{position:absolute;top:75%;left:2%;right:2%;height:17%;display:flex;gap:2%}
       .off{width:100%;border:calc(3 * var(--sd-unit)) solid #a35d67;border-radius:calc(25 * var(--sd-unit));background:linear-gradient(130deg,#602936,#431b2a);color:white;font-size:calc(35 * var(--sd-unit));font-weight:740;cursor:pointer}
       .off:disabled{opacity:.5;cursor:default}.notice{position:absolute;bottom:2%;left:2%;right:2%;text-align:center;color:#b8d0e2;font-size:calc(19 * var(--sd-unit))}
+
+      @media (orientation:portrait) and (max-width:700px) {
+        ha-card{height:auto;min-height:100svh;overflow:visible;padding-bottom:22px}
+        .header{position:relative;height:auto;display:grid;grid-template-columns:1fr;gap:9px;padding:13px 14px}
+        .branding{width:auto;gap:9px}.logo{font-size:27px}.title{font-size:17px}.sub{font-size:12px}
+        .nav{width:100%;height:42px;border-radius:12px}
+        .nav-item{font-size:12px}.nav-item.active{border-radius:11px}
+        .head-right{font-size:14px;text-align:left}
+        .grid{position:static;height:auto;margin:8px 12px 0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:9px}
+        .device{min-height:132px;gap:8px;border-width:1px;border-radius:14px;padding:10px 5px}
+        ha-icon{--mdc-icon-size:38px}.name{font-size:14px;text-align:center;line-height:1.25}
+        .state{font-size:11px;gap:5px}.dot{width:8px;height:8px}
+        .footer{position:static;height:58px;margin:12px 12px 0}
+        .off{font-size:15px;border-width:1px;border-radius:13px}
+        .notice{position:static;margin:9px 14px 0;font-size:10px;line-height:1.4}
+      }
     </style><ha-card><div class="header"><div class="branding"><div class="logo">⌂</div><div><div class="title">Home Assistant</div><div class="sub">Smart Display</div></div></div>
       <div class="nav"><a class="nav-item link" href="/smart-display/home">⌂ 홈</a><div class="nav-item active">☼ 스마트홈</div><div class="nav-item">▣ CCTV</div><div class="nav-item">▤ NAS</div></div>
       <div class="head-right">스마트홈 제어</div></div>
