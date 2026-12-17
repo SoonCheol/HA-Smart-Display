@@ -26,10 +26,10 @@ class SmartDisplayHomeV5 extends HTMLElement {
     const prior = this._weatherId;
     this._config = {
       location: '고양시 덕양구',
-      outdoor_temp: 'sensor.siloe_siloe_temperature',
-      outdoor_humidity: 'sensor.siloe_siloe_humidity',
-      indoor_temp: 'sensor.maihom_eeomoniteo_temperature',
-      indoor_humidity: 'sensor.maihom_eeomoniteo_humidity',
+      outdoor_temp: 'sensor.slb_outdoor_temperature',
+      outdoor_humidity: 'sensor.slb_outdoor_humidity',
+      indoor_temp: 'sensor.localthings_samsung_air_monitor_asm_kr_tp1_22_acmb1m_temperature',
+      indoor_humidity: 'sensor.localthings_samsung_air_monitor_asm_kr_tp1_22_acmb1m_humidity',
       ...config
     };
     this._weatherId = this._config.weather;
@@ -136,14 +136,57 @@ class SmartDisplayHomeV5 extends HTMLElement {
   _state(id) { return this._hass?.states?.[id]; }
   _value(id, digits = 1) {
     const state = this._state(id)?.state;
-    const number = Number(state);
-    if (!state || state === 'unknown' || state === 'unavailable' || !Number.isFinite(number)) return '—';
-    return number.toFixed(digits);
+    const number = this._numeric(state);
+    return number === null ? '—' : number.toFixed(digits);
+  }
+  _numeric(value) {
+    if (typeof value !== 'number' && typeof value !== 'string') return null;
+    if (typeof value === 'string' && !value.trim()) return null;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
   }
   _number(value, digits = 0) {
-    if (value === null || value === undefined || value === '') return '—';
-    const n = Number(value);
-    return Number.isFinite(n) ? n.toFixed(digits) : '—';
+    const number = this._numeric(value);
+    return number === null ? '—' : number.toFixed(digits);
+  }
+  _pmGrade(value, limits) {
+    const n = this._numeric(value);
+    if (n === null || n < 0) return '—';
+    return n <= limits[0] ? '좋음' : n <= limits[1] ? '보통' : n <= limits[2] ? '나쁨' : '매우나쁨';
+  }
+  _temperatureC(value, unit) {
+    const n = this._numeric(value);
+    if (n === null) return null;
+    if (unit === '°C') return n;
+    if (unit === '°F') return (n - 32) * 5 / 9;
+    if (unit === 'K') return n - 273.15;
+    return null;
+  }
+  _windKmh(value, unit) {
+    const n = this._numeric(value);
+    if (n === null || n < 0) return null;
+    const factors = { 'km/h': 1, 'm/s': 3.6, 'mph': 1.609344, 'kn': 1.852, 'ft/s': 1.09728 };
+    const factor = Object.hasOwn(factors, unit) ? factors[unit] : undefined;
+    return factor === undefined ? null : n * factor;
+  }
+  _feelsLike(attributes, now) {
+    const tc = this._temperatureC(attributes.temperature, attributes.temperature_unit);
+    if (tc === null) return null;
+    const month = Number(new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Seoul', month: 'numeric'}).format(now));
+    // Korea Meteorological Administration seasonal apparent-temperature formulas.
+    // Weather input is from the configured HA weather provider, not KMA observations.
+    if (month >= 5 && month <= 9) {
+      const rh = this._numeric(attributes.humidity);
+      if (rh === null || rh < 0 || rh > 100) return null;
+      const tw = tc * Math.atan(0.151977 * Math.sqrt(rh + 8.313659))
+        + Math.atan(tc + rh) - Math.atan(rh - 1.67633)
+        + 0.00391838 * rh ** 1.5 * Math.atan(0.023101 * rh) - 4.686035;
+      return -0.2442 + 0.55399 * tw + 0.45535 * tc - 0.0022 * tw ** 2 + 0.00278 * tw * tc + 3;
+    }
+    const wind = this._windKmh(attributes.wind_speed, attributes.wind_speed_unit);
+    if (tc > 10 || wind === null || wind < 1.3 * 3.6) return null;
+    const v = wind ** 0.16;
+    return 13.12 + 0.6215 * tc - 11.37 * v + 0.3965 * v * tc;
   }
   _condition(code) {
     return ({'clear-night':'맑은 밤', cloudy:'흐림', exceptional:'특이 기상', fog:'안개', hail:'우박', lightning:'뇌우', 'lightning-rainy':'비와 뇌우', partlycloudy:'구름 조금', pouring:'폭우', rainy:'비', snowy:'눈', 'snowy-rainy':'진눈깨비', sunny:'맑음', windy:'바람', 'windy-variant':'바람과 구름'})[code] || (code ? String(code) : '정보 없음');
@@ -173,10 +216,11 @@ class SmartDisplayHomeV5 extends HTMLElement {
     const n = Number(this._state(id)?.state);
     return ({1:'좋음',2:'보통',3:'나쁨',4:'매우나쁨'})[n] || '—';
   }
-  _caqiStatus(id) {
-    const n = Number(this._state(id)?.state);
-    if (!Number.isFinite(n) || n < 0 || this._state(id)?.state === 'unavailable') return '—';
-    return n <= 25 ? '매우좋음' : n <= 50 ? '좋음' : n <= 75 ? '보통' : n <= 100 ? '나쁨' : '매우나쁨';
+  _cleanLevel(id) {
+    // LocalThings exposes the appliance's CleanLevel directly. Its numerical
+    // code is displayed without an unverified grade mapping.
+    const n = this._numeric(this._state(id)?.state);
+    return n === null || n < 0 ? '—' : String(n);
   }
   _airTile(name, id, unit, status) {
     const value = this._value(id,0);
@@ -203,11 +247,6 @@ class SmartDisplayHomeV5 extends HTMLElement {
     // Outdoor particulate readings are intentionally separate from indoor air sensors.
     const outdoorPm10 = c.outdoor_pm10 ? this._value(c.outdoor_pm10, 0) : '—';
     const outdoorPm25 = c.outdoor_pm25 ? this._value(c.outdoor_pm25, 0) : '—';
-    const pmGrade = (value, limit) => {
-      if (value === '—') return '';
-      const n = Number(value);
-      return n <= limit[0] ? '좋음' : n <= limit[1] ? '보통' : n <= limit[2] ? '나쁨' : '매우나쁨';
-    };
     const uvGrade = value => {
       const n = Number(value);
       if (value === null || value === undefined || value === '' || !Number.isFinite(n) || n < 0) return '';
@@ -226,15 +265,15 @@ class SmartDisplayHomeV5 extends HTMLElement {
     const gust = availableNumber(wa.wind_gust_speed, 1);
     const wind = availableNumber(wa.wind_speed, 1);
     const windLine = wind === '—' ? '—' : `${wind} ${wa.wind_speed_unit || 'm/s'}${gust === '—' ? '' : ' (' + gust + ')'}`;
-    const feelsLikeSensor = c.apparent_temperature ? this._value(c.apparent_temperature, 1) : '—';
-    const feelsLikeValue = feelsLikeSensor !== '—' ? feelsLikeSensor + '°' : availableNumber(wa.apparent_temperature, 1, '°');
+    const feelsLike = hasWeather ? this._feelsLike(wa, now) : null;
+    const feelsLikeValue = feelsLike === null ? '—' : availableNumber(feelsLike, 1, '°');
     const metricRows = [
-      metric('♧', '체감온도', feelsLikeValue),
+      metric('♧', '체감온도 (산식·Met.no)', feelsLikeValue),
       metric('♢', '습도', availableNumber(wa.humidity, 0, '%')),
       metric('≋', '풍속 (돌풍)', windLine),
       ...(rain === '—' ? [] : [metric('♧', '강수확률', rain + '%')]),
-      metric('⠿', '미세먼지 PM10', outdoorPm10 === '—' ? '—' : outdoorPm10 + ' ㎍/㎥', pmGrade(outdoorPm10, [30, 80, 150])),
-      metric('⠿', '초미세먼지 PM2.5', outdoorPm25 === '—' ? '—' : outdoorPm25 + ' ㎍/㎥', pmGrade(outdoorPm25, [15, 35, 75])),
+      metric('⠿', '미세먼지 PM10', outdoorPm10 === '—' ? '—' : outdoorPm10 + ' ㎍/㎥', this._pmGrade(this._state(c.outdoor_pm10)?.state, [30, 80, 150])),
+      metric('⠿', '초미세먼지 PM2.5', outdoorPm25 === '—' ? '—' : outdoorPm25 + ' ㎍/㎥', this._pmGrade(this._state(c.outdoor_pm25)?.state, [15, 35, 75])),
       metric('☼', '자외선 지수', availableNumber(wa.uv_index, 0), uvGrade(wa.uv_index))
     ].join('');
     const highLow = (hi,lo) => `<span class="high">${hi}°</span><span class="slash"> / </span><span class="low">${lo}°</span>`;
@@ -247,14 +286,14 @@ class SmartDisplayHomeV5 extends HTMLElement {
     }).join('');
     const forecastHint = !this._forecast.length ? (this._forecastError || '일별 예보 불러오는 중') : (this._forecast.length < 7 ? `예보 ${this._forecast.length}일 제공` : '');
     const air = c.air || {};
-    const airQuality = this._value(air.caqi,0);
+    const airQuality = this._cleanLevel(air.clean_level);
     const airMarkup = [
       this._airTile('CO₂',air.co2,'ppm',this._co2Status(air.co2)),
-      this._airTile('PM10',air.pm10,'µg/m³',this._state(air.pm10_status)?.state),
-      this._airTile('PM2.5',air.pm25,'µg/m³',this._state(air.pm25_status)?.state),
-      this._airTile('PM1',air.pm1,'µg/m³',this._state(air.pm1_status)?.state),
+      this._airTile('PM10',air.pm10,'µg/m³',this._pmGrade(this._state(air.pm10)?.state, [30, 80, 150])),
+      this._airTile('PM2.5',air.pm25,'µg/m³',this._pmGrade(this._state(air.pm25)?.state, [15, 35, 75])),
+      this._airTile('PM1',air.pm1,'µg/m³',this._pmGrade(this._state(air.pm1)?.state, [15, 35, 75])),
       this._airTile('냄새',air.odor,'',this._odorStatus(air.odor)),
-      this._airTile('공기질 지수',air.caqi,'CAQI',this._caqiStatus(air.caqi))
+      this._airTile('종합 공기질',air.clean_level,'','기기값')
     ].join('');
     this.shadowRoot.innerHTML = `
       <style>
@@ -363,7 +402,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
           <div class="corner-time"><span class="time">${this._escape(clock)}</span><span class="date">${this._escape(dateText)}</span></div>
         </div>
         <div class="top">
-          <div class="air card"><div class="air-head"><span>실내 공기질</span><span class="caqi-head">CAQI ${this._escape(airQuality)}</span></div><div class="air-grid">${airMarkup}</div></div>
+          <div class="air card"><div class="air-head"><span>실내 공기질</span><span class="caqi-head">종합 공기질 ${this._escape(airQuality)}</span></div><div class="air-grid">${airMarkup}</div></div>
           <div class="weather card">
             <div class="weather-place">◉ ${this._escape(c.location)}</div>
             <div class="weather-content">

@@ -11,23 +11,19 @@ views:
   - type: custom:smart-display-card
     location: 고양시 덕양구
     weather: weather.forecast_jib
-    apparent_temperature: sensor.smart_display_apparent_temperature
-    outdoor_temp: sensor.siloe_siloe_temperature
-    outdoor_humidity: sensor.siloe_siloe_humidity
+    outdoor_temp: sensor.slb_outdoor_temperature
+    outdoor_humidity: sensor.slb_outdoor_humidity
     outdoor_pm10: sensor.smart_display_outdoor_pm10
     outdoor_pm25: sensor.smart_display_outdoor_pm2_5
-    indoor_temp: sensor.maihom_eeomoniteo_temperature
-    indoor_humidity: sensor.maihom_eeomoniteo_humidity
+    indoor_temp: sensor.localthings_samsung_air_monitor_asm_kr_tp1_22_acmb1m_temperature
+    indoor_humidity: sensor.localthings_samsung_air_monitor_asm_kr_tp1_22_acmb1m_humidity
     air:
-      co2: sensor.maihom_eeomoniteo_carbon_dioxide
-      pm10: sensor.maihom_eeomoniteo_pm10
-      pm10_status: sensor.maihom_eeomoniteo_pm10_health_concern
-      pm25: sensor.maihom_eeomoniteo_pm2_5
-      pm25_status: sensor.maihom_eeomoniteo_pm2_5_health_concern
-      pm1: sensor.maihom_eeomoniteo_pm1
-      pm1_status: sensor.maihom_eeomoniteo_pm1_health_concern
-      odor: sensor.maihom_eeomoniteo_odor_sensor
-      caqi: sensor.maihom_eeomoniteo_air_quality
+      co2: sensor.localthings_samsung_air_monitor_asm_kr_tp1_22_acmb1m_co2
+      pm10: sensor.localthings_samsung_air_monitor_asm_kr_tp1_22_acmb1m_dust
+      pm25: sensor.localthings_samsung_air_monitor_asm_kr_tp1_22_acmb1m_fine_dust
+      pm1: sensor.localthings_samsung_air_monitor_asm_kr_tp1_22_acmb1m_super_fine_dust
+      odor: sensor.localthings_samsung_air_monitor_asm_kr_tp1_22_acmb1m_odor
+      clean_level: sensor.localthings_samsung_air_monitor_asm_kr_tp1_22_acmb1m_clean_level
 - title: 스마트홈
   path: smarthome
   icon: mdi:lightbulb-group
