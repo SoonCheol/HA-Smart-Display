@@ -324,9 +324,9 @@ class SmartDisplayHomeV5 extends HTMLElement {
         @media (orientation:portrait) and (max-width:700px) {
           ha-card {height:auto;min-height:100svh;overflow:visible;padding-bottom:18px}
           .header {position:relative;height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 8px;padding:13px 14px 8px}
-          .branding {width:auto;gap:9px}.ha-icon{font-size:27px}.brand-title{font-size:17px}.brand-sub{font-size:12px}
-          .corner-time{flex:initial;gap:1px}.corner-time .time{font-size:19px}.corner-time .date{font-size:10px}
-          .nav {grid-column:1/-1;width:100%;height:42px;border-radius:12px}
+          .branding {grid-column:1;grid-row:1;width:auto;gap:9px}.ha-icon{font-size:27px}.brand-title{font-size:17px}.brand-sub{font-size:12px}
+          .corner-time{grid-column:2;grid-row:1;flex:initial;gap:1px}.corner-time .time{font-size:19px}.corner-time .date{font-size:10px}
+          .nav {grid-column:1/-1;grid-row:2;width:100%;height:42px;border-radius:12px}
           .nav-item{font-size:12px;gap:2px}.nav-item.active{border-radius:11px}
           .top {position:static;height:auto;display:flex;flex-direction:column;gap:9px;margin:7px 10px 0}
           .card{border-width:1px;border-radius:15px}
