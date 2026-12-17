@@ -47,12 +47,12 @@
           "cards": [
             {
               "type": "custom:smart-display-controls",
-              "living1": "switch.geosil_geosildeung_1",
-              "living2": "switch.geosil_geosildeung_2",
-              "kitchen": "switch.geosil_jubangdeung",
-              "bathroom": "switch.hwajangsil_hwajangsildeung",
-              "bath_fan": "switch.hwajangsil_hwajangsil_hwanpunggi",
-              "kitchen_fan": "switch.geosil_hwanpunggi"
+              "living1": "switch.mqtt_livingroom1",
+              "living2": "switch.mqtt_livingroom2",
+              "kitchen": "switch.mqtt_kitchen_light",
+              "bathroom": "switch.mqtt_bathroom_light",
+              "bath_fan": "switch.mqtt_bathroom_fan",
+              "kitchen_fan": "switch.mqtt_exhaust_fan"
             }
           ]
         }
