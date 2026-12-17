@@ -264,16 +264,19 @@ class SmartDisplayHomeV5 extends HTMLElement {
     };
     const gust = availableNumber(wa.wind_gust_speed, 1);
     const wind = availableNumber(wa.wind_speed, 1);
-    const windLine = wind === '—' ? '—' : `${wind} ${wa.wind_speed_unit || 'm/s'}${gust === '—' ? '' : ' (' + gust + ')'}`;
+    const windUnit = wa.wind_speed_unit || 'm/s';
+    const windValue = wind === '—' ? '—' : `${wind} ${windUnit}`;
+    const gustValue = gust === '—' ? '—' : `${gust} ${windUnit}`;
     const feelsLike = hasWeather ? this._feelsLike(wa, now) : null;
     const feelsLikeValue = feelsLike === null ? '—' : availableNumber(feelsLike, 1, '°');
     const metricRows = [
       metric('♧', '체감온도 (산식·Met.no)', feelsLikeValue),
       metric('♢', '습도', availableNumber(wa.humidity, 0, '%')),
-      metric('≋', '풍속 (돌풍)', windLine),
+      metric('≋', '풍속', windValue),
+      metric('≋', '돌풍', gustValue),
       ...(rain === '—' ? [] : [metric('♧', '강수확률', rain + '%')]),
-      metric('⠿', '미세먼지 PM10', outdoorPm10 === '—' ? '—' : outdoorPm10 + ' ㎍/㎥', this._pmGrade(this._state(c.outdoor_pm10)?.state, [30, 80, 150])),
-      metric('⠿', '초미세먼지 PM2.5', outdoorPm25 === '—' ? '—' : outdoorPm25 + ' ㎍/㎥', this._pmGrade(this._state(c.outdoor_pm25)?.state, [15, 35, 75])),
+      metric('⠿', 'PM10', outdoorPm10 === '—' ? '—' : outdoorPm10 + ' ㎍/㎥', this._pmGrade(this._state(c.outdoor_pm10)?.state, [30, 80, 150])),
+      metric('⠿', 'PM2.5', outdoorPm25 === '—' ? '—' : outdoorPm25 + ' ㎍/㎥', this._pmGrade(this._state(c.outdoor_pm25)?.state, [15, 35, 75])),
       metric('☼', '자외선 지수', availableNumber(wa.uv_index, 0), uvGrade(wa.uv_index))
     ].join('');
     const highLow = (hi,lo) => `<span class="high">${hi}°</span><span class="slash"> / </span><span class="low">${lo}°</span>`;
