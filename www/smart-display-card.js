@@ -267,10 +267,20 @@ class SmartDisplayHomeV5 extends HTMLElement {
     const windUnit = wa.wind_speed_unit || 'm/s';
     const windValue = wind === '—' ? '—' : `${wind} ${windUnit}`;
     const gustValue = gust === '—' ? '—' : `${gust} ${windUnit}`;
+    const windLine = wind === '—' ? (gust === '—' ? '—' : `— (${gustValue})`) : `${windValue}${gust === '—' ? '' : ` (${gustValue})`}`;
     const currentHumidity = availableNumber(wa.humidity, 0, '%');
     const feelsLike = hasWeather ? this._feelsLike(wa, now) : null;
     const feelsLikeValue = feelsLike === null ? '—' : availableNumber(feelsLike, 1, '°');
-    const metricRows = [
+    const metricRowsWide = [
+      metric('♧', '체감온도 (산식·Met.no)', feelsLikeValue),
+      metric('♢', '습도', currentHumidity),
+      metric('≋', '풍속 (돌풍)', windLine),
+      ...(rain === '—' ? [] : [metric('♧', '강수확률', rain + '%')]),
+      metric('⠿', '미세먼지 PM10', outdoorPm10 === '—' ? '—' : outdoorPm10 + ' ㎍/㎥', this._pmGrade(this._state(c.outdoor_pm10)?.state, [30, 80, 150])),
+      metric('⠿', '초미세먼지 PM2.5', outdoorPm25 === '—' ? '—' : outdoorPm25 + ' ㎍/㎥', this._pmGrade(this._state(c.outdoor_pm25)?.state, [15, 35, 75])),
+      metric('☼', '자외선 지수', availableNumber(wa.uv_index, 0), uvGrade(wa.uv_index))
+    ].join('');
+    const metricRowsPortrait = [
       metric('♧', '체감온도 (산식·Met.no)', feelsLikeValue),
       metric('☼', '자외선 지수', availableNumber(wa.uv_index, 0), uvGrade(wa.uv_index)),
       metric('≋', '풍속', windValue),
@@ -341,13 +351,14 @@ class SmartDisplayHomeV5 extends HTMLElement {
         .weather-icon { font-size:calc(65 * var(--sd-unit)); line-height:1; flex:0 0 auto; }
         .weather-primary { min-width:0; }
         .weather-reading-row {display:flex; align-items:baseline; gap:calc(13 * var(--sd-unit)); white-space:nowrap;}
-        .weather-current-humidity {display:flex; align-items:baseline; gap:calc(4 * var(--sd-unit)); color:#9bdcff; font-size:calc(21 * var(--sd-unit)); font-weight:700;}
+        .weather-current-humidity {display:none; align-items:baseline; gap:calc(4 * var(--sd-unit)); color:#9bdcff; font-size:calc(21 * var(--sd-unit)); font-weight:700;}
         .weather-temp { font-size:calc(62 * var(--sd-unit)); letter-spacing:calc(-3 * var(--sd-unit)); font-weight:760; white-space:nowrap; line-height:1.08; }
         .weather-cond { font-size:calc(22 * var(--sd-unit)); color:#d8ecfa; white-space:nowrap; margin-top:calc(7 * var(--sd-unit)); }
         .weather-highlow { border-top:calc(1 * var(--sd-unit)) solid #6385a4; border-bottom:calc(1 * var(--sd-unit)) solid #6385a4; padding:calc(13 * var(--sd-unit)) 0; display:flex; align-items:center; justify-content:space-between; gap:calc(4 * var(--sd-unit)); font-size:calc(19 * var(--sd-unit)); white-space:nowrap; }
         .weather-highlow b { font-size:calc(21 * var(--sd-unit)); }
         .weather-divider { width:calc(2 * var(--sd-unit)); background:#779ab6; opacity:.85; margin:calc(5 * var(--sd-unit)) 0; }
         .weather-metrics { display:flex; flex-direction:column; justify-content:space-around; min-height:0; padding-left:calc(17 * var(--sd-unit)); }
+        .weather-metrics-portrait {display:none;}
         .weather-metric { display:grid; grid-template-columns:calc(29 * var(--sd-unit)) minmax(0,1fr) auto; align-items:center; gap:calc(5 * var(--sd-unit)); min-height:0; flex:1; border-bottom:1px solid rgba(151,188,215,.48); font-size:calc(18 * var(--sd-unit)); }
         .weather-metric:last-child { border-bottom:0; }
         .metric-icon { color:#75d9ef; font-size:calc(23 * var(--sd-unit)); text-align:center; }
@@ -388,11 +399,12 @@ class SmartDisplayHomeV5 extends HTMLElement {
           .weather-place{font-size:15px}.weather-content{display:flex;flex-direction:column;margin-top:5px}
           .weather-left{padding:0}.weather-current{min-height:82px;gap:12px}
           .weather-icon{font-size:45px}.weather-temp{font-size:43px;letter-spacing:-2px}
-          .weather-reading-row{gap:8px}.weather-current-humidity{font-size:12px;gap:3px}
+          .weather-reading-row{gap:8px}.weather-current-humidity{display:flex;font-size:12px;gap:3px}
           .weather-cond{font-size:13px;margin-top:3px}
           .weather-highlow{padding:7px 0;font-size:12px}.weather-highlow b{font-size:14px}
           .weather-divider{display:none}
-          .weather-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px;padding:5px 0 0}
+          .weather-metrics-wide{display:none}
+          .weather-metrics-portrait{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px;padding:5px 0 0}
           .weather-metric{grid-template-columns:15px minmax(0,1fr) auto;gap:3px;font-size:10px;min-height:31px}
           .metric-icon{font-size:13px}.metric-label{font-size:10px;letter-spacing:0;gap:2px;overflow:hidden}
           .metric-label-wide{display:none}.metric-label-compact{display:inline;}
@@ -422,7 +434,8 @@ class SmartDisplayHomeV5 extends HTMLElement {
                 <div class="weather-highlow"><span>♧ 최고 / 최저</span><b>${max}° <span class="slash">/</span> <span class="low">${min}°</span></b></div>
               </div>
               <div class="weather-divider"></div>
-              <div class="weather-metrics">${metricRows}</div>
+              <div class="weather-metrics weather-metrics-wide">${metricRowsWide}</div>
+              <div class="weather-metrics weather-metrics-portrait">${metricRowsPortrait}</div>
             </div>
           </div>
           <div class="sensors">
