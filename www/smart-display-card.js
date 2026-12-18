@@ -225,7 +225,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
   _airTile(name, id, unit, status) {
     const value = this._value(id,0);
     const text = this._status(status);
-    return `<div class="air-tile"><div class="air-label">${this._escape(name)}</div><div class="air-line"><div class="air-value">${this._escape(value)}<small>${this._escape(unit)}</small></div><span class="air-status" style="color:${this._statusColor(text)}">${this._escape(text)}</span></div></div>`;
+    return `<div class="air-tile" style="background-color:#203a52 !important;border:1px solid #36536c !important;"><div class="air-label">${this._escape(name)}</div><div class="air-line"><div class="air-value">${this._escape(value)}<small>${this._escape(unit)}</small></div><span class="air-status" style="color:${this._statusColor(text)}">${this._escape(text)}</span></div></div>`;
   }
   _render() {
     if (!this._config) return;
@@ -307,7 +307,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
       this._airTile('PM2.5',air.pm25,'µg/m³',this._pmGrade(this._state(air.pm25)?.state, [15, 35, 75])),
       this._airTile('PM1',air.pm1,'µg/m³',this._pmGrade(this._state(air.pm1)?.state, [15, 35, 75])),
       this._airTile('냄새',air.odor,'',this._odorStatus(air.odor)),
-      `<div class="air-tile air-total"><div class="air-label">종합 공기질</div><div class="air-total-grade" style="color:${this._statusColor(airQuality)}">${this._escape(airQuality)}</div></div>`
+      `<div class="air-tile air-total" style="background-color:#203a52 !important;border:1px solid #36536c !important;"><div class="air-label">종합 공기질</div><div class="air-total-grade" style="color:${this._statusColor(airQuality)}">${this._escape(airQuality)}</div></div>`
     ].join('');
     this.shadowRoot.innerHTML = `
       <style>
