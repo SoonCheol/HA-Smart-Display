@@ -256,8 +256,8 @@ class SmartDisplayHomeV5 extends HTMLElement {
       '낮음': '#8ae5b2', '보통': '#ffd47d', '높음': '#ffa56b',
       '매우높음': '#ff707e', '위험': '#ff707e'
     })[status] || this._statusColor(status);
-    const metric = (icon, label, value, status = '') =>
-      `<div class="weather-metric"><span class="metric-icon">${icon}</span><span class="metric-label">${this._escape(label)}${status && value !== '—' ? ` <span class="metric-grade" style="color:${gradeColor(status)}">${this._escape(status)}</span>` : ''}</span><span class="metric-value">${this._escape(value)}</span></div>`;
+    const metric = (icon, label, value, status = '', compactLabel = null) =>
+      `<div class="weather-metric"><span class="metric-icon">${icon}</span><span class="metric-label">${compactLabel === null ? this._escape(label) : `<span class="metric-label-wide">${this._escape(label)}</span><span class="metric-label-compact">${this._escape(compactLabel)}</span>`}${status && value !== '—' ? ` <span class="metric-grade" style="color:${gradeColor(status)}">${this._escape(status)}</span>` : ''}</span><span class="metric-value">${this._escape(value)}</span></div>`;
     const availableNumber = (n, decimals = 1, unit = '') => {
       const value = this._number(n, decimals);
       return value === '—' ? value : value + unit;
@@ -267,17 +267,17 @@ class SmartDisplayHomeV5 extends HTMLElement {
     const windUnit = wa.wind_speed_unit || 'm/s';
     const windValue = wind === '—' ? '—' : `${wind} ${windUnit}`;
     const gustValue = gust === '—' ? '—' : `${gust} ${windUnit}`;
+    const currentHumidity = availableNumber(wa.humidity, 0, '%');
     const feelsLike = hasWeather ? this._feelsLike(wa, now) : null;
     const feelsLikeValue = feelsLike === null ? '—' : availableNumber(feelsLike, 1, '°');
     const metricRows = [
       metric('♧', '체감온도 (산식·Met.no)', feelsLikeValue),
-      metric('♢', '습도', availableNumber(wa.humidity, 0, '%')),
+      metric('☼', '자외선 지수', availableNumber(wa.uv_index, 0), uvGrade(wa.uv_index)),
       metric('≋', '풍속', windValue),
-      metric('≋', '돌풍', gustValue),
       ...(rain === '—' ? [] : [metric('♧', '강수확률', rain + '%')]),
-      metric('⠿', 'PM10', outdoorPm10 === '—' ? '—' : outdoorPm10 + ' ㎍/㎥', this._pmGrade(this._state(c.outdoor_pm10)?.state, [30, 80, 150])),
-      metric('⠿', 'PM2.5', outdoorPm25 === '—' ? '—' : outdoorPm25 + ' ㎍/㎥', this._pmGrade(this._state(c.outdoor_pm25)?.state, [15, 35, 75])),
-      metric('☼', '자외선 지수', availableNumber(wa.uv_index, 0), uvGrade(wa.uv_index))
+      metric('≋', '돌풍', gustValue),
+      metric('⠿', '초미세먼지 PM2.5', outdoorPm25 === '—' ? '—' : outdoorPm25 + ' ㎍/㎥', this._pmGrade(this._state(c.outdoor_pm25)?.state, [15, 35, 75]), 'PM2.5'),
+      metric('⠿', '미세먼지 PM10', outdoorPm10 === '—' ? '—' : outdoorPm10 + ' ㎍/㎥', this._pmGrade(this._state(c.outdoor_pm10)?.state, [30, 80, 150]), 'PM10')
     ].join('');
     const highLow = (hi,lo) => `<span class="high">${hi}°</span><span class="slash"> / </span><span class="low">${lo}°</span>`;
     const slots = Array.from({length:7}, (_, i) => {
@@ -340,6 +340,8 @@ class SmartDisplayHomeV5 extends HTMLElement {
         .weather-current { display:flex; align-items:center; gap:calc(9 * var(--sd-unit)); flex:1; min-height:0; }
         .weather-icon { font-size:calc(65 * var(--sd-unit)); line-height:1; flex:0 0 auto; }
         .weather-primary { min-width:0; }
+        .weather-reading-row {display:flex; align-items:baseline; gap:calc(13 * var(--sd-unit)); white-space:nowrap;}
+        .weather-current-humidity {display:flex; align-items:baseline; gap:calc(4 * var(--sd-unit)); color:#9bdcff; font-size:calc(21 * var(--sd-unit)); font-weight:700;}
         .weather-temp { font-size:calc(62 * var(--sd-unit)); letter-spacing:calc(-3 * var(--sd-unit)); font-weight:760; white-space:nowrap; line-height:1.08; }
         .weather-cond { font-size:calc(22 * var(--sd-unit)); color:#d8ecfa; white-space:nowrap; margin-top:calc(7 * var(--sd-unit)); }
         .weather-highlow { border-top:calc(1 * var(--sd-unit)) solid #6385a4; border-bottom:calc(1 * var(--sd-unit)) solid #6385a4; padding:calc(13 * var(--sd-unit)) 0; display:flex; align-items:center; justify-content:space-between; gap:calc(4 * var(--sd-unit)); font-size:calc(19 * var(--sd-unit)); white-space:nowrap; }
@@ -350,6 +352,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
         .weather-metric:last-child { border-bottom:0; }
         .metric-icon { color:#75d9ef; font-size:calc(23 * var(--sd-unit)); text-align:center; }
         .metric-label { min-width:0; display:flex; align-items:center; gap:calc(5 * var(--sd-unit)); white-space:nowrap; letter-spacing:calc(.2 * var(--sd-unit)); }
+        .metric-label-compact {display:none;}
         .metric-value { justify-self:end; text-align:right; font-size:calc(19 * var(--sd-unit)); font-weight:730; white-space:nowrap; font-variant-numeric:tabular-nums; }
         .metric-grade { display:inline-block; flex-shrink:0; font-size:calc(12 * var(--sd-unit)); line-height:1.2; padding:calc(2 * var(--sd-unit)) calc(6 * var(--sd-unit)); border:1px solid currentColor; border-radius:calc(12 * var(--sd-unit)); white-space:nowrap; }
         .sensors { display:grid; grid-template-rows:1fr 1fr; gap:5%; min-width:0; }
@@ -385,12 +388,14 @@ class SmartDisplayHomeV5 extends HTMLElement {
           .weather-place{font-size:15px}.weather-content{display:flex;flex-direction:column;margin-top:5px}
           .weather-left{padding:0}.weather-current{min-height:82px;gap:12px}
           .weather-icon{font-size:45px}.weather-temp{font-size:43px;letter-spacing:-2px}
+          .weather-reading-row{gap:8px}.weather-current-humidity{font-size:12px;gap:3px}
           .weather-cond{font-size:13px;margin-top:3px}
           .weather-highlow{padding:7px 0;font-size:12px}.weather-highlow b{font-size:14px}
           .weather-divider{display:none}
           .weather-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px;padding:5px 0 0}
           .weather-metric{grid-template-columns:15px minmax(0,1fr) auto;gap:3px;font-size:10px;min-height:31px}
           .metric-icon{font-size:13px}.metric-label{font-size:10px;letter-spacing:0;gap:2px;overflow:hidden}
+          .metric-label-wide{display:none}.metric-label-compact{display:inline;}
           .metric-value{font-size:10px}.metric-grade{font-size:8px;padding:1px 3px}
           .sensors{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:8px;min-height:88px}
           .sensor{padding:10px;min-height:88px}.sensor-title{font-size:13px;margin-bottom:8px}
@@ -413,7 +418,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
             <div class="weather-place">◉ ${this._escape(c.location)}</div>
             <div class="weather-content">
               <div class="weather-left">
-                <div class="weather-current"><div class="weather-icon" role="img">${this._icon(condition)}</div><div class="weather-primary"><div class="weather-temp">${current}°</div><div class="weather-cond">${this._escape(this._condition(condition))}</div></div></div>
+                <div class="weather-current"><div class="weather-icon" role="img">${this._icon(condition)}</div><div class="weather-primary"><div class="weather-reading-row"><div class="weather-temp">${current}°</div><div class="weather-current-humidity"><span>💧 습도</span><span>${this._escape(currentHumidity)}</span></div></div><div class="weather-cond">${this._escape(this._condition(condition))}</div></div></div>
                 <div class="weather-highlow"><span>♧ 최고 / 최저</span><b>${max}° <span class="slash">/</span> <span class="low">${min}°</span></b></div>
               </div>
               <div class="weather-divider"></div>
