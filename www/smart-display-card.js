@@ -400,7 +400,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
           .weather-place{font-size:15px}.weather-content{display:flex;flex-direction:column;margin-top:5px}
           .weather-left{padding:0}.weather-current{min-height:82px;gap:12px}
           .weather-icon{font-size:45px}.weather-temp{font-size:43px;letter-spacing:-2px}
-          .weather-reading-row{gap:8px}.weather-current-humidity{display:flex;font-size:12px;gap:3px}
+          .weather-reading-row{gap:8px}.weather-current-humidity{display:flex;font-size:18px;gap:4px}
           .weather-cond{font-size:13px;margin-top:3px}
           .weather-highlow{padding:7px 0;font-size:12px}.weather-highlow b{font-size:14px}
           .weather-divider{display:none}
@@ -431,7 +431,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
             <div class="weather-place">◉ ${this._escape(c.location)}</div>
             <div class="weather-content">
               <div class="weather-left">
-                <div class="weather-current"><div class="weather-icon" role="img">${this._icon(condition)}</div><div class="weather-primary"><div class="weather-reading-row"><div class="weather-temp">${current}°</div><div class="weather-current-humidity"><span>💧 습도</span><span>${this._escape(currentHumidity)}</span></div></div><div class="weather-cond">${this._escape(this._condition(condition))}</div></div></div>
+                <div class="weather-current"><div class="weather-icon" role="img">${this._icon(condition)}</div><div class="weather-primary"><div class="weather-reading-row"><div class="weather-temp">${current}°</div><div class="weather-current-humidity"><span>💧</span><span>${this._escape(currentHumidity)}</span></div></div><div class="weather-cond">${this._escape(this._condition(condition))}</div></div></div>
                 <div class="weather-highlow"><span>♧ 최고 / 최저</span><b>${max}° <span class="slash">/</span> <span class="low">${min}°</span></b></div>
               </div>
               <div class="weather-divider"></div>
