@@ -299,6 +299,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
     }).join('');
     const forecastHint = !this._forecast.length ? (this._forecastError || '일별 예보 불러오는 중') : (this._forecast.length < 7 ? `예보 ${this._forecast.length}일 제공` : '');
     const air = c.air || {};
+    const cleanLevelValue = this._numeric(this._state(air.clean_level)?.state);
     const airQuality = this._cleanLevel(air.clean_level);
     const airMarkup = [
       this._airTile('CO₂',air.co2,'ppm',this._co2Status(air.co2)),
@@ -425,7 +426,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
           <div class="corner-time"><span class="time">${this._escape(clock)}</span><span class="date">${this._escape(dateText)}</span></div>
         </div>
         <div class="top">
-          <div class="air card"><div class="air-head"><span>실내 공기질</span><span class="air-summary">종합 공기질 ${this._escape(airQuality)}</span></div><div class="air-grid">${airMarkup}</div></div>
+          <div class="air card"><div class="air-head"><span>실내 공기질</span><span class="air-summary">종합 공기질 : ${this._escape(cleanLevelValue === null ? '—' : cleanLevelValue)}</span></div><div class="air-grid">${airMarkup}</div></div>
           <div class="weather card">
             <div class="weather-place">◉ ${this._escape(c.location)}</div>
             <div class="weather-content">
