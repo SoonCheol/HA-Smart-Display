@@ -335,7 +335,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
         .air-head {display:flex; align-items:center; justify-content:space-between; font-size:calc(25 * var(--sd-unit)); font-weight:760; white-space:nowrap; }
         .air-head .air-summary {color:#91e6ba; font-size:calc(22 * var(--sd-unit));}
         .air-grid {display:grid; flex:1; min-height:0; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); gap:calc(9 * var(--sd-unit));}
-        .air-tile {background:#203a52; border-radius:calc(13 * var(--sd-unit)); min-width:0; min-height:0; padding:calc(10 * var(--sd-unit)) calc(11 * var(--sd-unit)); display:flex; flex-direction:column; justify-content:space-between;}
+        .air-tile {background:#203a52 !important; border:1px solid #36536c; box-sizing:border-box; border-radius:calc(13 * var(--sd-unit)); min-width:0; min-height:0; padding:calc(10 * var(--sd-unit)) calc(11 * var(--sd-unit)); display:flex; flex-direction:column; justify-content:space-between;}
         .air-label {font-size:calc(19 * var(--sd-unit)); font-weight:650; color:#bbd3e7; white-space:nowrap;}
         .air-total {align-items:center; justify-content:center; gap:calc(7 * var(--sd-unit));}
         .air-total-grade {font-size:calc(31 * var(--sd-unit)); font-weight:850; line-height:1.1; text-align:center; white-space:nowrap;}
