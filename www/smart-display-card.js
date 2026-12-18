@@ -225,7 +225,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
   _airTile(name, id, unit, status) {
     const value = this._value(id,0);
     const text = this._status(status);
-    return `<div class="air-tile" style="background-color:#203a52 !important;border:1px solid #36536c !important;"><div class="air-label">${this._escape(name)}</div><div class="air-line"><div class="air-value">${this._escape(value)}<small>${this._escape(unit)}</small></div><span class="air-status" style="color:${this._statusColor(text)}">${this._escape(text)}</span></div></div>`;
+    return `<div class="air-tile"><div class="air-label">${this._escape(name)}</div><div class="air-line"><div class="air-value">${this._escape(value)}<small>${this._escape(unit)}</small></div><span class="air-status" style="color:${this._statusColor(text)}">${this._escape(text)}</span></div></div>`;
   }
   _render() {
     if (!this._config) return;
@@ -307,7 +307,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
       this._airTile('PM2.5',air.pm25,'µg/m³',this._pmGrade(this._state(air.pm25)?.state, [15, 35, 75])),
       this._airTile('PM1',air.pm1,'µg/m³',this._pmGrade(this._state(air.pm1)?.state, [15, 35, 75])),
       this._airTile('냄새',air.odor,'',this._odorStatus(air.odor)),
-      `<div class="air-tile air-total" style="background-color:#203a52 !important;border:1px solid #36536c !important;"><div class="air-label">종합 공기질</div><div class="air-total-grade" style="color:${this._statusColor(airQuality)}">${this._escape(airQuality)}</div></div>`
+      `<div class="air-tile air-total"><div class="air-label">종합 공기질</div><div class="air-total-grade" style="color:${this._statusColor(airQuality)}">${this._escape(airQuality)}</div></div>`
     ].join('');
     this.shadowRoot.innerHTML = `
       <style>
@@ -335,7 +335,7 @@ class SmartDisplayHomeV5 extends HTMLElement {
         .air-head {display:flex; align-items:center; justify-content:space-between; font-size:calc(25 * var(--sd-unit)); font-weight:760; white-space:nowrap; }
         .air-head .air-summary {color:#91e6ba; font-size:calc(22 * var(--sd-unit));}
         .air-grid {display:grid; flex:1; min-height:0; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); gap:calc(9 * var(--sd-unit));}
-        .air-tile {background:#203a52 !important; border:1px solid #36536c; box-sizing:border-box; border-radius:calc(13 * var(--sd-unit)); min-width:0; min-height:0; padding:calc(10 * var(--sd-unit)) calc(11 * var(--sd-unit)); display:flex; flex-direction:column; justify-content:space-between;}
+        .air-tile {background:#203a52; border-radius:calc(13 * var(--sd-unit)); min-width:0; min-height:0; padding:calc(10 * var(--sd-unit)) calc(11 * var(--sd-unit)); display:flex; flex-direction:column; justify-content:space-between;}
         .air-label {font-size:calc(19 * var(--sd-unit)); font-weight:650; color:#bbd3e7; white-space:nowrap;}
         .air-total {align-items:center; justify-content:center; gap:calc(7 * var(--sd-unit));}
         .air-total-grade {font-size:calc(31 * var(--sd-unit)); font-weight:850; line-height:1.1; text-align:center; white-space:nowrap;}
