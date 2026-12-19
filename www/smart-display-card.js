@@ -472,7 +472,11 @@ class SmartDisplayControlsV5 extends HTMLElement {
     this._observer = null;
   }
   setConfig(config) {
-    this._config = {...config};
+    this._config = {
+      desk: 'switch.mqtt_desk_light',
+      bambu: 'switch.mqtt_bambu_light',
+      ...config
+    };
     this._render();
   }
   set hass(hass) {
@@ -512,9 +516,11 @@ class SmartDisplayControlsV5 extends HTMLElement {
   _items() {
     return [
       ['living1','거실등 1','mdi:ceiling-light','light'],
-      ['kitchen','주방등','mdi:lightbulb','light'],
-      ['bathroom','화장실등','mdi:lightbulb','light'],
       ['living2','거실등 2','mdi:ceiling-light','light'],
+      ['kitchen','주방등','mdi:lightbulb','light'],
+      ['desk','데스크등','mdi:desk-lamp','light'],
+      ['bathroom','화장실등','mdi:lightbulb','light'],
+      ['bambu','뱀부조명','mdi:lightbulb','light'],
       ['kitchen_fan','주방 환풍기','mdi:fan','fan'],
       ['bath_fan','화장실 환풍기','mdi:fan','fan']
     ];
@@ -536,8 +542,8 @@ class SmartDisplayControlsV5 extends HTMLElement {
     if (this._busy || !this._hass) return;
     const ids = this._items().filter(([, , ,kind]) => kind === 'light')
       .map(([key]) => this._config[key]);
-    if (ids.length !== 4 || new Set(ids).size !== 4 || !ids.every(id => this._allowed(id) && this._hass.states[id] && ['on','off'].includes(this._hass.states[id].state))) return;
-    if (!window.confirm('조명 4개를 모두 끄시겠습니까? 환풍기는 제외됩니다.')) return;
+    if (ids.length !== 6 || new Set(ids).size !== 6 || !ids.every(id => this._allowed(id) && this._hass.states[id] && ['on','off'].includes(this._hass.states[id].state))) return;
+    if (!window.confirm('조명 6개를 모두 끄시겠습니까? 환풍기는 제외됩니다.')) return;
     this._busy = true;
     try {
       for (const id of ids) {
@@ -566,7 +572,7 @@ class SmartDisplayControlsV5 extends HTMLElement {
     }).join('');
     const mappedLights = items.filter(([, , ,kind]) => kind==='light')
       .map(([key]) => this._config[key]);
-    const allLightsReady = mappedLights.length === 4 && new Set(mappedLights).size === 4 && mappedLights.every(id => this._allowed(id) && ['on','off'].includes(this._hass?.states[id]?.state));
+    const allLightsReady = mappedLights.length === 6 && new Set(mappedLights).size === 6 && mappedLights.every(id => this._allowed(id) && ['on','off'].includes(this._hass?.states[id]?.state));
     this.shadowRoot.innerHTML = `<style>
       :host{display:block;width:100%;--sd-unit:1px;font-family:Roboto,'Noto Sans KR',system-ui,sans-serif}
       *{box-sizing:border-box} ha-card{display:block;position:relative;height:var(--sd-height,56.25vw);overflow:hidden;border:0;border-radius:0;color:#f3f7ff;background:radial-gradient(ellipse at 50% 35%,#0e2842 0%,#071827 62%,#06111e 100%);box-shadow:none}
@@ -578,7 +584,7 @@ class SmartDisplayControlsV5 extends HTMLElement {
       .nav-item{flex:1;display:flex;justify-content:center;align-items:center;font-size:calc(25 * var(--sd-unit));font-weight:650;color:#e7f2ff;white-space:nowrap;text-decoration:none}
       .nav-item.active{background:linear-gradient(140deg,#086392,#0b355a);border:calc(2 * var(--sd-unit)) solid #18c0ff;border-radius:calc(20 * var(--sd-unit))}.nav-item:not(.active){opacity:.68}.nav-item.link{cursor:pointer}
       .head-right{flex:1;text-align:right;font-size:calc(29 * var(--sd-unit));font-weight:700}
-      .grid{position:absolute;top:16%;left:2%;right:2%;height:55%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,1fr);gap:3% 1.5%}
+      .grid{position:absolute;top:16%;left:2%;right:2%;height:55%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,1fr);gap:3% 1.5%}
       .device{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(10 * var(--sd-unit));border:calc(3 * var(--sd-unit)) solid #33536d;border-radius:calc(25 * var(--sd-unit));background:linear-gradient(145deg,#182d43,#0e2033);color:#ecf4fd;font:inherit;cursor:pointer;min-width:0}
       .device.on{background:linear-gradient(145deg,#26516a,#134266);border-color:#21bded}
       .device:disabled{cursor:default;opacity:.65}.symbol{display:flex;color:#77c6f4}.on .symbol{color:#ffe390}
@@ -608,7 +614,7 @@ class SmartDisplayControlsV5 extends HTMLElement {
       <div class="head-right">스마트홈 제어</div></div>
       <div class="grid">${markup}</div>
       <div class="footer"><button class="off" data-alloff ${!allLightsReady || this._busy ? 'disabled':''}>⏻ 전체등 소등　·　환풍기 제외</button></div>
-      <div class="notice">${this._escape(this._notice || '전체등 소등은 조명 4개만 제어하며 환풍기는 제외됩니다.')}</div>
+      <div class="notice">${this._escape(this._notice || '전체등 소등은 조명 6개만 제어하며 환풍기는 제외됩니다.')}</div>
       </ha-card>`;
     this._setSize();
     this.shadowRoot.querySelectorAll('button[data-key]').forEach(b => b.addEventListener('click',()=>this._toggle(b.dataset.key)));
